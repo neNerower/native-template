@@ -37,7 +37,10 @@ public final class Native {
                     .map(Native::layoutFor)
                     .toArray(ValueLayout[]::new);
 
-            FunctionDescriptor descriptor = FunctionDescriptor.of(layoutFor(method.getReturnType()), parameterLayouts);
+            Class<?> returnType = method.getReturnType();
+            FunctionDescriptor descriptor = (returnType == void.class)
+                    ? FunctionDescriptor.ofVoid(parameterLayouts)
+                    : FunctionDescriptor.of(layoutFor(returnType), parameterLayouts);
             MemorySegment symbol = symbols.find(method.getName()).orElseThrow(() ->
                     new IllegalArgumentException("Symbol " + method.getName() + " not found in " + path));
             handles.put(method, linker.downcallHandle(symbol, descriptor));
@@ -50,6 +53,9 @@ public final class Native {
     private static ValueLayout layoutFor(Class<?> type) {
         if (type == int.class) {
             return ValueLayout.JAVA_INT;
+        }
+        if (type == long.class) {
+            return ValueLayout.JAVA_LONG;
         }
         if (type == double.class) {
             return ValueLayout.JAVA_DOUBLE;
