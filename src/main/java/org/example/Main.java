@@ -15,8 +15,8 @@ public class Main {
         System.out.println("identity64(" + largeValue + ") = " + library.identity64(largeValue));
 
         int storedValue = 42;
-        library.store_value(storedValue);
-        System.out.println("store_value(" + storedValue + ")");
-        System.out.println("read_value() = " + library.read_value());
+        library.storeValue(storedValue);
+        System.out.println("storeValue(" + storedValue + ")");
+        System.out.println("readValue() = " + library.readValue());
     }
 }

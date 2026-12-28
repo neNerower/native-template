@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 public final class Native {
     private Native() {
@@ -41,8 +42,12 @@ public final class Native {
             FunctionDescriptor descriptor = (returnType == void.class)
                     ? FunctionDescriptor.ofVoid(parameterLayouts)
                     : FunctionDescriptor.of(layoutFor(returnType), parameterLayouts);
-            MemorySegment symbol = symbols.find(method.getName()).orElseThrow(() ->
-                    new IllegalArgumentException("Symbol " + method.getName() + " not found in " + path));
+
+            String symbolName = Optional.ofNullable(method.getAnnotation(NativeName.class))
+                .map(NativeName::value)
+                .orElse(method.getName());
+            MemorySegment symbol = symbols.find(symbolName).orElseThrow(() ->
+                    new IllegalArgumentException("Symbol " + symbolName + " not found in " + path));
             handles.put(method, linker.downcallHandle(symbol, descriptor));
         }
 

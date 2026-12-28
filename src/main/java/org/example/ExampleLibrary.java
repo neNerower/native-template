@@ -5,7 +5,9 @@ public interface ExampleLibrary {
 
     long identity64(long value);
 
-    void store_value(int value);
+    @NativeName("store_value")
+    void storeValue(int value);
 
-    int read_value();
+    @NativeName("read_value")
+    int readValue();
 }
